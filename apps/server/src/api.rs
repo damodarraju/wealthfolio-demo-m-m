@@ -36,6 +36,7 @@ mod ai_chat;
 mod ai_providers;
 mod allocation_targets;
 mod alternative_assets;
+mod app_studio;
 mod assets;
 #[cfg(any(feature = "connect-sync", feature = "device-sync"))]
 pub(crate) mod cloud_backups;
@@ -219,7 +220,8 @@ fn app_router_with_profiles(
         .merge(custom_providers::router())
         .merge(spending::router())
         .merge(allocation_targets::router())
-        .merge(agent_access::router());
+        .merge(agent_access::router())
+        .merge(app_studio::router());
 
     #[cfg(feature = "device-sync")]
     {

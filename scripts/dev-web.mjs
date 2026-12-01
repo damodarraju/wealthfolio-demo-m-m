@@ -28,6 +28,8 @@ function loadDotenvFile(file) {
 
 // Load .env.web if present
 loadDotenvFile(".env.web");
+// Load .env.task if present (task-scoped secrets, e.g. OPEN_AI_KEY for App Studio).
+loadDotenvFile(".env.task");
 // Mask the desktop .env value when Rust loads dotenv; shell/.env.web values win.
 process.env.WF_DATA_DIR ??= "";
 

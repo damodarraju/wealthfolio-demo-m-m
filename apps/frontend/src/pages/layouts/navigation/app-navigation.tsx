@@ -69,6 +69,13 @@ function buildStaticNavigation(t: TFunction): NavigationProps {
         keywords: ["ai", "assistant", "chat", "help", "ask"],
         label: t("common:nav.label_assistant"),
       },
+      {
+        icon: <Icons.Wand2 className="size-6" />,
+        title: "App Studio",
+        href: "/app-studio",
+        keywords: ["studio", "stress", "scenario", "tools", "builder"],
+        label: "App Studio",
+      },
     ],
     secondary: [
       {

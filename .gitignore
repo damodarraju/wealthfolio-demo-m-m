@@ -28,8 +28,11 @@ coverage
 # Environment files
 .env
 .env.*
+# Task-scoped secrets for the App Studio prototype (covered by .env.* but listed explicitly)
+.env.task
 !.env.example
 !.env.web.example
+!.env.task.example
 
 # Editor directories and files
 .vscode/*

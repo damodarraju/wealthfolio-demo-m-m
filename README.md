@@ -520,6 +520,82 @@ WF_LISTEN_ADDR=127.0.0.1:8088 WF_DB_PATH=./db/app.db cargo run --manifest-path a
 See [Web Mode Configuration](#configuration) for a complete list of supported
 environment variables.
 
+## Custom Tools (AI App Studio prototype)
+
+An analyst describes a small analysis tool in chat, Wealthfolio saves it, and
+the tool can be reopened later from **Custom Tools** and run against current
+holdings. The first tool is a stock-market stress test. It runs in
+[Web Mode](#web-mode-browser--rest-api-server) only.
+
+More detail: [demo script](docs/app-studio/DEMO.md),
+[technical write-up](docs/app-studio/APP_STUDIO_WRITEUP.md),
+[reference](docs/app-studio/README.md).
+
+### Run it
+
+Follow [Run the demo locally](docs/app-studio/README.md#run-the-demo-locally):
+from a fresh checkout to asking "What happens if stocks fall 10%?" and seeing
+€1,000 current value, €60 estimated loss and €940 projected value. It lists the
+required Node.js, pnpm and Rust versions, the two environment files
+(`OPEN_AI_KEY` in `.env.task`, `WF_SECRET_KEY` in `.env.web`), which command
+goes in which terminal, and how to check a reopened tool after a restart and
+after holdings change.
+
+### What the AI does
+
+The AI turns the chat request into settings: a title, the slider's range and
+starting value, and which views to show. Wealthfolio checks those settings,
+saves them, and does the math with its own portfolio data. Holdings, balances
+and account details are never sent to the AI, and it cannot supply table rows or
+code. It receives a fixed description of the supported settings, the text the
+analyst typed, and the tool's current settings when refining.
+
+| Part               | File                                                                                                                                                                            |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Chat authoring     | [`app-studio-workspace-page.tsx`](apps/frontend/src/pages/app-studio/app-studio-workspace-page.tsx), [`run-turn.ts`](apps/frontend/src/pages/app-studio/lib/run-turn.ts)        |
+| AI call and prompt | [`app_studio.rs`](apps/server/src/api/app_studio.rs) (`SYSTEM_PROMPT`, `build_model_request`, `generate_with`)                                                                  |
+| Validation         | [`app_studio.rs`](apps/server/src/api/app_studio.rs) (`StudioAppDefinition::validate`), [`definition-schema.ts`](apps/frontend/src/pages/app-studio/lib/definition-schema.ts)   |
+| Saving             | [`app_studio.rs`](apps/server/src/api/app_studio.rs) (`upsert_tool`), [`tools-client.ts`](apps/frontend/src/pages/app-studio/lib/tools-client.ts)                               |
+| Reopening          | [`app-studio-tool-page.tsx`](apps/frontend/src/pages/app-studio/app-studio-tool-page.tsx), [`app-studio-page.tsx`](apps/frontend/src/pages/app-studio/app-studio-page.tsx)      |
+| Calculation        | [`stress-calc.ts`](apps/frontend/src/pages/app-studio/lib/stress-calc.ts), rendered by [`stress-preview.tsx`](apps/frontend/src/pages/app-studio/components/stress-preview.tsx) |
+
+### Tests
+
+```bash
+pnpm --filter frontend exec vitest run src/pages/app-studio
+cargo test --locked -p wealthfolio-server app_studio
+```
+
+Both use a stubbed AI and a synthetic portfolio, so they need no key and no
+network.
+
+Verified on 2026-12-01:
+
+- 54 frontend tests and 30 server tests pass; `pnpm check`,
+  `cargo fmt --all -- --check` and Clippy on `wealthfolio-server` are clean.
+- The quick start, run from a clean copy of the repository with an empty
+  database against the live OpenAI API, gave the figures it lists, including the
+  reopen after a restart and the change after a €100 deposit.
+
+### Known limitations
+
+- Prototype: one calculation (a uniform decline applied to equities; cash and
+  other assets unchanged), one slider, two views (loss summary, breakdown by
+  holding).
+- Web Mode only. There is no desktop command, and the interface text is English
+  only.
+- "Voice input", "Connect another source" and "Duplicate" are placeholders.
+  Tools can be archived and restored but not renamed or deleted in the app.
+- Tools and chat history are stored as two JSON values in the profile database's
+  settings table. Two saves at the same moment can overwrite each other; there
+  is no locking or versioning.
+- AI behaviour is covered by manual live runs, not a repeatable live test. A
+  live call usually takes 2–3 seconds; one took about 32.
+- No rate limit on the generate endpoint. Text typed into the chat is sent to
+  OpenAI as written.
+- `node scripts/reset-app-studio-demo.mjs` previews, and with `--confirm`
+  clears, App Studio data only.
+
 ## Docker
 
 You can either pull the official Docker image or build it yourself locally.

@@ -25,6 +25,9 @@ import SettingsAppearancePage from "@/pages/settings/appearance/appearance-page"
 import SettingsLayout from "@/pages/settings/settings-layout";
 import AccountPage from "./pages/account/account-page";
 import AiAssistantPage from "./pages/ai-assistant/ai-assistant-page";
+import AppStudioPage from "./pages/app-studio/app-studio-page";
+import AppStudioToolPage from "./pages/app-studio/app-studio-tool-page";
+import AppStudioWorkspacePage from "./pages/app-studio/app-studio-workspace-page";
 import AssetProfilePage from "./pages/asset/asset-profile-page";
 import HealthPage from "./pages/health/health-page";
 import AboutSettingsPage from "./pages/settings/about/about-page";
@@ -108,6 +111,9 @@ export const AppScreenRoutes = memo(function AppScreenRoutes({ location }: AppSc
       <Route path="insights" element={<PortfolioInsightsPage />} />
       <Route path="health" element={<HealthPage />} />
       <Route path="assistant" element={<AiAssistantPage />} />
+      <Route path="app-studio" element={<AppStudioPage />} />
+      <Route path="app-studio/new" element={<AppStudioWorkspacePage />} />
+      <Route path="app-studio/:toolId" element={<AppStudioToolPage />} />
       <Route path="connect" element={<ConnectPage />} />
       <Route path="allocation-targets" element={<Navigate to="/insights?tab=overview" replace />} />
       <Route path="goals" element={<GoalsDashboardPage />} />

@@ -52,6 +52,9 @@ pub struct Config {
 impl Config {
     pub fn from_env() -> anyhow::Result<Self> {
         dotenvy::dotenv().ok();
+        // Task-scoped secrets (e.g. OPEN_AI_KEY for App Studio). Process env wins,
+        // matching how dev-web.mjs already exports these values.
+        dotenvy::from_filename(".env.task").ok();
         let listen_addr: SocketAddr = std::env::var("WF_LISTEN_ADDR")
             .unwrap_or_else(|_| "0.0.0.0:8088".to_string())
             .parse()
